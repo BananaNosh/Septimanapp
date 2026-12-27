@@ -82,6 +82,10 @@ class EnrolmentFragment : Fragment() {
         // the Send FAB clear of the bottom nav bar and the landscape camera / side nav bar.
         binding.root.applySystemBarInsetsAsPadding(bottom = true, horizontal = true)
 
+        viewModel.septimanaDateRange(requireContext())?.let { range ->
+            binding.enrolSeptimanaDates.text = getString(R.string.enrol_septimana_dates, range)
+            binding.enrolSeptimanaDates.visibility = View.VISIBLE
+        }
         binding.enrolJohanneshausCB.setText(
             when (viewModel.septimanaLocation) {
                 SeptimanaLocation.AMOENEBURG -> R.string.enrol_checkbox_johannes_haus

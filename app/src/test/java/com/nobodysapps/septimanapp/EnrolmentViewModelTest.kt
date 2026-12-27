@@ -17,6 +17,7 @@ import com.nobodysapps.septimanapp.notifications.NotificationHelper
 import com.nobodysapps.septimanapp.viewModel.EnrolmentViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -25,6 +26,7 @@ import org.mockito.Mockito
 import org.mockito.Mockito.times
 import org.mockito.Mockito.verify
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.util.Calendar
 
 @RunWith(RobolectricTestRunner::class)
@@ -142,6 +144,29 @@ class EnrolmentViewModelTest {
         viewModel.onTextFieldChanged(EnrolmentViewModel.FIELD_NAME, "")
         assertEquals(ENROLLED_STATE_REMIND, informationStorage.loadEnrolState())
         verifyScheduledAlarms(0)
+    }
+
+    @Test
+    @Config(qualifiers = "en-rUS")
+    fun septimanaDateRangeIncludesBothDatesAndTimesWithoutAHorarium() {
+        eventInfoStorage.saveEventInfoFromJson(
+            """{ "start": "2098-12-30T16:15", "end": "2099-01-06T14:45", "location": "braunfels" }"""
+        )
+
+        val range = viewModel.septimanaDateRange(context)!!
+        assertTrue(range.contains("2098"))
+        assertTrue(range.contains("2099"))
+        assertTrue(range.contains(":15"))
+        assertTrue(range.contains(":45"))
+    }
+
+    @Test
+    fun septimanaDateRangeIsAbsentForMissingOrPastEvents() {
+        assertNull(viewModel.septimanaDateRange(context))
+        eventInfoStorage.saveEventInfoFromJson(
+            """{ "start": "2000-08-01T16:00", "end": "2000-08-08T14:00", "location": "braunfels" }"""
+        )
+        assertNull(viewModel.septimanaDateRange(context))
     }
 
     @Test
