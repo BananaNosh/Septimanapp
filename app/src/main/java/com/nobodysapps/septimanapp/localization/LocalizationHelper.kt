@@ -2,6 +2,8 @@ package com.nobodysapps.septimanapp.localization
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.text.format.DateFormat
+import android.text.format.DateUtils
 import com.nobodysapps.septimanapp.R
 import java.text.DateFormatSymbols
 import java.text.SimpleDateFormat
@@ -33,17 +35,51 @@ fun dateFormatSymbolsForLatin(alternativeWeekDays: Boolean = false): DateFormatS
     }.toTypedArray()
     latinDFS.weekdays = days
     latinDFS.shortWeekdays = shortDays
-    // TODO add months (days)
+    // Genitive, as the months are only used within dates ("31 Iulii 2027").
+    latinDFS.months = arrayOf(
+        "Ianuarii",
+        "Februarii",
+        "Martii",
+        "Aprilis",
+        "Maii",
+        "Iunii",
+        "Iulii",
+        "Augusti",
+        "Septembris",
+        "Octobris",
+        "Novembris",
+        "Decembris"
+    )
     return latinDFS
 }
 
+/**
+ * Formats the date in its own time zone.
+ */
 @SuppressLint("SimpleDateFormat")
 fun simpleDateFormat(dateFormat: String, date: Calendar): String {
     val locale = Locale.getDefault()
     return when (locale.language) {
         "la" -> SimpleDateFormat(dateFormat, dateFormatSymbolsForLatin())
         else -> SimpleDateFormat(dateFormat, locale)
-    }.format(date.time)
+    }.apply { timeZone = date.timeZone }.format(date.time)
+}
+
+/**
+ * Formats a range of dates with times in the time zone of [start]. Android has no Latin locale data
+ * and would show month codes like "M07", so Latin is formatted with our own month names.
+ */
+fun formatDateTimeRange(context: Context, start: Calendar, end: Calendar): String {
+    if (Locale.getDefault().language == "la") {
+        val time = if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a"
+        val pattern = "d MMMM yyyy, $time"
+        return "${simpleDateFormat(pattern, start)} – ${simpleDateFormat(pattern, end)}"
+    }
+    return DateUtils.formatDateRange(
+        context, Formatter(StringBuilder(), Locale.getDefault()), start.timeInMillis, end.timeInMillis,
+        DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR or DateUtils.FORMAT_SHOW_TIME,
+        start.timeZone.id
+    ).toString()
 }
 
 /**

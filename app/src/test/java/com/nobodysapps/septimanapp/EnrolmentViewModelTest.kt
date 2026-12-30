@@ -3,6 +3,7 @@ package com.nobodysapps.septimanapp
 import android.app.PendingIntent
 import android.content.Context
 import android.content.SharedPreferences
+import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import com.nobodysapps.septimanapp.model.EnrolInformation
 import com.nobodysapps.septimanapp.model.EnrolInformation.Companion.ACCEPT_STATE_YES
@@ -28,6 +29,8 @@ import org.mockito.Mockito.verify
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.util.Calendar
+import java.util.Locale
+import java.util.TimeZone
 
 @RunWith(RobolectricTestRunner::class)
 class EnrolmentViewModelTest {
@@ -158,6 +161,47 @@ class EnrolmentViewModelTest {
         assertTrue(range.contains("2099"))
         assertTrue(range.contains(":15"))
         assertTrue(range.contains(":45"))
+    }
+
+    @Test
+    fun septimanaDateRangeUsesLatinMonthNames() {
+        val originalLocale = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale("la"))
+            Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, "24")
+            eventInfoStorage.saveEventInfoFromJson(
+                """{ "start": "2099-07-31T16:00", "end": "2099-08-07T14:00", "location": "braunfels" }"""
+            )
+
+            assertEquals(
+                "31 Iulii 2099, 16:00 – 7 Augusti 2099, 14:00",
+                viewModel.septimanaDateRange(context)
+            )
+        } finally {
+            Locale.setDefault(originalLocale)
+        }
+    }
+
+    @Test
+    fun septimanaDateRangeShowsGermanTimeInEveryLanguageAndTimeZone() {
+        val originalLocale = Locale.getDefault()
+        val originalTimeZone = TimeZone.getDefault()
+        try {
+            Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, "24")
+            eventInfoStorage.saveEventInfoFromJson(
+                """{ "start": "2099-07-31T16:00", "end": "2099-08-07T14:00", "location": "braunfels" }"""
+            )
+            TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
+            for (language in listOf("la", "de", "en", "fr")) {
+                Locale.setDefault(Locale(language))
+                val range = viewModel.septimanaDateRange(context)!!
+                assertTrue("$language: $range", range.contains("16:00"))
+                assertTrue("$language: $range", range.contains("14:00"))
+            }
+        } finally {
+            Locale.setDefault(originalLocale)
+            TimeZone.setDefault(originalTimeZone)
+        }
     }
 
     @Test

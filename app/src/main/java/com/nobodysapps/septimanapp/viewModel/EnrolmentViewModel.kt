@@ -1,10 +1,10 @@
 package com.nobodysapps.septimanapp.viewModel
 
 import android.content.Context
-import android.text.format.DateUtils
 import androidx.core.text.isDigitsOnly
 import androidx.lifecycle.ViewModel
 import com.nobodysapps.septimanapp.R
+import com.nobodysapps.septimanapp.localization.formatDateTimeRange
 import com.nobodysapps.septimanapp.model.EatingHabit
 import com.nobodysapps.septimanapp.model.EnrolInformation
 import com.nobodysapps.septimanapp.model.EnrolInformation.Companion.ACCEPT_STATE_YES
@@ -39,10 +39,7 @@ class EnrolmentViewModel(
 
     fun septimanaDateRange(context: Context): String? {
         val (start, end) = eventInfoStorage.loadSeptimanaStartEndTime() ?: return null
-        return DateUtils.formatDateRange(
-            context, start.timeInMillis, end.timeInMillis,
-            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR or DateUtils.FORMAT_SHOW_TIME
-        )
+        return formatDateTimeRange(context, start, end)
     }
 
     fun loadEnrolInformation(): EnrolInformation = informationStorage.loadEnrolInformation()

@@ -40,13 +40,16 @@ class EventInfoStorage @Inject constructor(
 
     private fun parseDateTime(dateTime: String?): Calendar? {
         if (dateTime == null) return null
-        val format = SimpleDateFormat(EVENT_DATE_FORMAT, Locale.US).apply { isLenient = false }
+        val format = SimpleDateFormat(EVENT_DATE_FORMAT, Locale.US).apply {
+            isLenient = false
+            timeZone = EVENT_TIME_ZONE
+        }
         val date = try {
             format.parse(dateTime)
         } catch (e: ParseException) {
             null
         } ?: return null
-        return Calendar.getInstance().apply { time = date }
+        return Calendar.getInstance(EVENT_TIME_ZONE).apply { time = date }
     }
 
     fun saveSeptimanaStartEndTime(start: Calendar, end: Calendar) {
@@ -56,10 +59,13 @@ class EventInfoStorage @Inject constructor(
         }
     }
 
+    /**
+     * The start and end of the next event in [EVENT_TIME_ZONE], or null if it is unknown or over.
+     */
     fun loadSeptimanaStartEndTime(): Pair<Calendar, Calendar>? {
         val startTime = prefs.getLong(START_TIME_SEPTIMANA_KEY, 0)
         val endTime = prefs.getLong(END_TIME_SEPTIMANA_KEY, 0)
-        val today = Calendar.getInstance()
+        val today = Calendar.getInstance(EVENT_TIME_ZONE)
         val start: Calendar = today.clone() as Calendar
         start.timeInMillis = startTime
         val end: Calendar = start.clone() as Calendar
@@ -79,6 +85,9 @@ class EventInfoStorage @Inject constructor(
     companion object {
         private const val TAG = "EventInfoStorage"
         const val EVENT_DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
+
+        /** The event takes place in Germany, so its times are German times wherever the phone is. */
+        val EVENT_TIME_ZONE: TimeZone = TimeZone.getTimeZone("Europe/Berlin")
 
         private const val START_TIME_SEPTIMANA_KEY = "time_septimana_start"
         private const val END_TIME_SEPTIMANA_KEY = "time_septimana_end"
