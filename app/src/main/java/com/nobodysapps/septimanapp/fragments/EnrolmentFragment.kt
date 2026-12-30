@@ -21,6 +21,7 @@ import com.nobodysapps.septimanapp.R
 import com.nobodysapps.septimanapp.databinding.FragmentEnrolmentBinding
 import com.nobodysapps.septimanapp.view.applySystemBarInsetsAsPadding
 import com.nobodysapps.septimanapp.dialog.ConfirmEnrolmentDialogFragment
+import com.nobodysapps.septimanapp.model.Country
 import com.nobodysapps.septimanapp.model.EatingHabit
 import com.nobodysapps.septimanapp.model.EnrolInformation.Companion.ACCEPT_STATE_NO
 import com.nobodysapps.septimanapp.model.EnrolInformation.Companion.ACCEPT_STATE_NONE
@@ -99,20 +100,23 @@ class EnrolmentFragment : Fragment() {
 
     private fun fillSpinner() {
         context?.let { context ->
-            ArrayAdapter<String>(context, android.R.layout.simple_spinner_item).also { adapter ->
+            ArrayAdapter<Country>(context, android.R.layout.simple_spinner_item).also { adapter ->
                 adapter.addAll(viewModel.countryList())
                 // Specify the layout to use when the list of choices appears
                 adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
                 // Apply the adapter to the spinner
                 binding.enrolCountrySpinner.adapter = adapter
-                binding.enrolCountrySpinner.setSelection(adapter.getPosition(Locale.GERMANY.displayCountry))
+                binding.enrolCountrySpinner.setSelection(adapter.getPosition(viewModel.selectedCountry()))
+                // The view state only holds the position, which means another country once the
+                // list is sorted for another language. The stored country is always up to date.
+                binding.enrolCountrySpinner.isSaveEnabled = false
             }
         }
     }
 
     private fun loadForm() {
         val info = viewModel.loadEnrolInformation()
-        val (name, firstname, street, postal, city, country, phone, mail, stayInJohannesHaus, yearsOfLatin, eatingHabit, instrument, imageConsent, addressConsent) = info
+        val (name, firstname, street, postal, city, _, phone, mail, stayInJohannesHaus, yearsOfLatin, eatingHabit, instrument, imageConsent, addressConsent) = info
         binding.enrolNameEdit.setText(name)
         binding.enrolFirstameEdit.setText(firstname)
         binding.enrolStreetEdit.setText(street)
@@ -141,13 +145,6 @@ class EnrolmentFragment : Fragment() {
                 if (yearsOfLatin.toInt().toFloat() == yearsOfLatin) yearsOfLatin.toInt()
                     .toString() else yearsOfLatin.toString()
             )
-        }
-
-        @Suppress("UNCHECKED_CAST") val adapter =
-            binding.enrolCountrySpinner.adapter as? ArrayAdapter<String>
-        if (adapter != null) {
-            val selectedCountry = if (country.isEmpty()) Locale.GERMANY.displayCountry else country
-            binding.enrolCountrySpinner.setSelection(adapter.getPosition(selectedCountry))
         }
 
         fillCheckboxesFromEatingHabit(eatingHabit)
@@ -214,9 +211,7 @@ class EnrolmentFragment : Fragment() {
                 position: Int,
                 id: Long
             ) {
-                val item = parent?.getItemAtPosition(position)
-                val country = item.toString()
-                viewModel.saveCountry(country)
+                (parent?.getItemAtPosition(position) as? Country)?.let(viewModel::saveCountry)
             }
         }
 

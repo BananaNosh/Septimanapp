@@ -1,10 +1,10 @@
 package com.nobodysapps.septimanapp.viewModel
 
 import android.content.Context
-import androidx.core.text.isDigitsOnly
 import androidx.lifecycle.ViewModel
 import com.nobodysapps.septimanapp.R
 import com.nobodysapps.septimanapp.localization.formatDateTimeRange
+import com.nobodysapps.septimanapp.model.Country
 import com.nobodysapps.septimanapp.model.EatingHabit
 import com.nobodysapps.septimanapp.model.EnrolInformation
 import com.nobodysapps.septimanapp.model.EnrolInformation.Companion.ACCEPT_STATE_YES
@@ -61,14 +61,18 @@ class EnrolmentViewModel(
 
     fun loadEnrolInformation(): EnrolInformation = informationStorage.loadEnrolInformation()
 
-    fun countryList(): List<String> =
-        Locale.getAvailableLocales()
-            .map { it.displayCountry }
-            .distinct()
-            .filter { it.isNotEmpty() && !it.isDigitsOnly() }
-            .sorted()
+    /** The stored country, or Germany while none is stored. */
+    fun selectedCountry(): Country =
+        Country.fromSaved(loadEnrolInformation().country.ifEmpty { Locale.GERMANY.country })
 
-    fun saveCountry(country: String) = informationStorage.saveCountry(country)
+    /** All countries in the current language; always contains [selectedCountry]. */
+    fun countryList(): List<Country> {
+        val countries = Country.all()
+        val selected = selectedCountry()
+        return if (selected in countries) countries else listOf(selected) + countries
+    }
+
+    fun saveCountry(country: Country) = informationStorage.saveCountry(country.code)
 
     fun saveStayInMainBuilding(stay: Boolean) = informationStorage.saveStayInJohanneshaus(stay)
 
@@ -155,7 +159,7 @@ class EnrolmentViewModel(
             info.street,
             info.postal,
             info.city,
-            info.country,
+            Country.fromSaved(info.country, Locale.GERMAN).name,
             info.phone,
             info.mail,
             context.getString(if (septimanaLocation == SeptimanaLocation.BRAUNFELS) R.string.enrol_send_email_hoehenblick else R.string.enrol_send_email_johanneshaus),
