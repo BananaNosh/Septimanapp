@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.test.core.app.ApplicationProvider
+import com.nobodysapps.septimanapp.model.Country
 import com.nobodysapps.septimanapp.model.EnrolInformation
 import com.nobodysapps.septimanapp.model.EnrolInformation.Companion.ACCEPT_STATE_YES
 import com.nobodysapps.septimanapp.model.storage.EnrolInformationStorage
@@ -15,6 +16,7 @@ import com.nobodysapps.septimanapp.model.storage.JsonConverter
 import com.nobodysapps.septimanapp.notifications.AlarmScheduler
 import com.nobodysapps.septimanapp.notifications.NotificationHelper
 import com.nobodysapps.septimanapp.viewModel.EnrolmentViewModel
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -26,11 +28,13 @@ import org.mockito.Mockito.times
 import org.mockito.Mockito.verify
 import org.robolectric.RobolectricTestRunner
 import java.util.Calendar
+import java.util.Locale
 
 @RunWith(RobolectricTestRunner::class)
 class EnrolmentViewModelTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
+    private val originalLocale = Locale.getDefault()
     private lateinit var prefs: SharedPreferences
     private lateinit var informationStorage: EnrolInformationStorage
     private lateinit var eventInfoStorage: EventInfoStorage
@@ -50,6 +54,9 @@ class EnrolmentViewModelTest {
             informationStorage, eventInfoStorage, alarmScheduler, notificationHelper
         )
     }
+
+    @After
+    fun restoreLocale() = Locale.setDefault(originalLocale)
 
     /**
      * Mockito's any()/nullable() return null, which Kotlin's call-site null check rejects for
@@ -74,7 +81,7 @@ class EnrolmentViewModelTest {
         viewModel.onTextFieldChanged(EnrolmentViewModel.FIELD_STREET_ADDRESS, "Musterweg 1")
         viewModel.onTextFieldChanged(EnrolmentViewModel.FIELD_POSTAL, "12345")
         viewModel.onTextFieldChanged(EnrolmentViewModel.FIELD_CITY, "Musterstadt")
-        viewModel.saveCountry("Deutschland")
+        viewModel.saveCountry(Country("DE", "Germany"))
         viewModel.onTextFieldChanged(EnrolmentViewModel.FIELD_PHONE, "+49 123")
         viewModel.onTextFieldChanged(EnrolmentViewModel.FIELD_MAIL, "max@example.org")
         viewModel.onTextFieldChanged(EnrolmentViewModel.FIELD_AGE, "30")
@@ -166,10 +173,29 @@ class EnrolmentViewModelTest {
 
     @Test
     fun countryListIsSortedDistinctAndNonEmpty() {
-        val countries = viewModel.countryList()
+        val countries = viewModel.countryList().map { it.name }
         assertTrue(countries.isNotEmpty())
         assertEquals(countries.sorted(), countries)
         assertEquals(countries.distinct().size, countries.size)
         assertTrue(countries.none { it.isBlank() })
+    }
+
+    @Test
+    fun emailNamesTheCountryInGermanWhateverTheAppLanguage() {
+        for (language in listOf("la", "de", "en", "fr")) {
+            Locale.setDefault(Locale.forLanguageTag(language))
+            // The code, and the names older versions stored.
+            for (saved in listOf("AT", "Österreich", "Austria", "Autriche")) {
+                informationStorage.saveCountry(saved)
+                val lines = viewModel.buildEnrolmentEmail(context).body.lines()
+                assertTrue("$saved ($language): $lines", "Österreich" in lines)
+            }
+        }
+    }
+
+    @Test
+    fun emailKeepsACountryThatCannotBeRecognised() {
+        informationStorage.saveCountry("Atlantis")
+        assertTrue("Atlantis" in viewModel.buildEnrolmentEmail(context).body.lines())
     }
 }
