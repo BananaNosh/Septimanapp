@@ -16,6 +16,17 @@
 
     <!-- Impressum -->
     <string name="menu_impressum">Impressum</string>
+
+    <string name="menu_packing_list">Packliste</string>
+    <string name="packing_list_note">Unverbindliche Tipps für die Lateinwoche. Bitte beachte die Hinweise der Veranstalter.</string>
+    <string name="packing_documents">Ausweis und Fahrkarten</string>
+    <string name="packing_stationery">Notizbuch und Stifte</string>
+    <string name="packing_dictionary">Lateinwörterbuch</string>
+    <string name="packing_clothes">Kleidung für jedes Wetter</string>
+    <string name="packing_shoes">Bequeme Schuhe</string>
+    <string name="packing_toiletries">Waschzeug und persönliche Medikamente</string>
+    <string name="packing_water">Trinkflasche</string>
+    <string name="packing_phone">Handy und Ladegerät</string>
     <string name="impressum_name" translatable="false">Jonathan Loos</string>
     <string name="impressum_address" translatable="false">Mefferdatisstraße 8\n52062 Aachen</string>
     <string name="impressum_mail" translatable="false">noshsapps@gmail.com</string>

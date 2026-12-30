@@ -14,6 +14,17 @@
     <!-- Impressum -->
     <string name="menu_impressum">Imprint</string>
 
+    <string name="menu_packing_list">Packing list</string>
+    <string name="packing_list_note">These suggestions for Latin Week are optional. Check the organisers’ instructions for any requirements.</string>
+    <string name="packing_documents">ID and travel tickets</string>
+    <string name="packing_stationery">Notebook and pens</string>
+    <string name="packing_dictionary">Latin dictionary</string>
+    <string name="packing_clothes">Clothes for the weather</string>
+    <string name="packing_shoes">Comfortable shoes</string>
+    <string name="packing_toiletries">Toiletries and personal medication</string>
+    <string name="packing_water">Water bottle</string>
+    <string name="packing_phone">Phone and charger</string>
+
     <!-- General dialog -->
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>

@@ -26,6 +26,7 @@ import com.nobodysapps.septimanapp.databinding.ViewImpressumBinding
 import com.nobodysapps.septimanapp.fragments.EnrolmentFragment
 import com.nobodysapps.septimanapp.fragments.HorariumFragment
 import com.nobodysapps.septimanapp.fragments.MapFragment
+import com.nobodysapps.septimanapp.fragments.PackingListFragment
 import com.nobodysapps.septimanapp.fragments.PropositaFragment
 import com.nobodysapps.septimanapp.view.CountDownView
 import com.nobodysapps.septimanapp.viewModel.MainViewModel
@@ -76,7 +77,7 @@ class MainActivity : SeptimanappActivity(), NavigationView.OnNavigationItemSelec
         // title clear of the landscape cutout and side nav bar — is only applied on the
         // enrolment screen, whose form is inset to match; map and horarium bleed fully, so
         // the nav icon sits flush at the edge like their content (see
-        // updateToolbarInsetsForFragment). The drawer's NavigationView keeps
+        // syncNavigation). The drawer's NavigationView keeps
         // fitsSystemWindows so its header still clears the status bar.
         val appBarLayout = binding.appBarMain.appBarLayout
         val initialAppBarLeft = appBarLayout.paddingLeft
@@ -92,25 +93,19 @@ class MainActivity : SeptimanappActivity(), NavigationView.OnNavigationItemSelec
             )
             windowInsets
         }
-        // goToFragment() / back press change the visible fragment via the back stack;
-        // keep the toolbar inset and the checked drawer item in sync with whichever
-        // fragment is now shown.
-        supportFragmentManager.addOnBackStackChangedListener {
-            val shownFragment = supportFragmentManager.findFragmentById(R.id.fragment_layout)
-            updateToolbarInsetsForFragment(shownFragment is EnrolmentFragment)
-            navItemForFragment(shownFragment)?.let { binding.navView.setCheckedItem(it) }
-        }
+        supportFragmentManager.addOnBackStackChangedListener { syncNavigation() }
 
         AndroidInjection.inject(this)
         viewModel = ViewModelProvider(this, viewModelFactory).get(MainViewModel::class.java)
 
+        // A reminder starts a fresh task. On recreation FragmentManager restores the
+        // current screen and back stack, even when the original intent still has a target.
         if (savedInstanceState == null) {
-            replaceFragment(HorariumFragment::class.java)
-        }
-
-        val fragmentToGo: Class<*>? = intent.getSerializableExtra(FRAGMENT_TO_LOAD_KEY) as Class<*>?
-        if (fragmentToGo != null) {
-            replaceFragment(fragmentToGo)
+            val target = intent.getSerializableExtra(FRAGMENT_TO_LOAD_KEY)
+            val initial = NAV_ITEM_FRAGMENTS.values.firstOrNull { it == target } ?: HorariumFragment::class.java
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.fragment_layout, initial, null)
+                .commit()
         }
 
         val drawerLayout: DrawerLayout = binding.drawerLayout // Access drawer_layout via binding
@@ -153,6 +148,8 @@ class MainActivity : SeptimanappActivity(), NavigationView.OnNavigationItemSelec
 
     override fun onPostCreate(savedInstanceState: Bundle?) {
         super.onPostCreate(savedInstanceState)
+        // Initial and restored screens do not trigger the back stack listener.
+        syncNavigation()
         // A drawer left open before a configuration change is restored without the
         // listener's onDrawerOpened, so sync the callback with the restored state.
         closeDrawerOnBack.isEnabled = binding.drawerLayout.isDrawerOpen(GravityCompat.START)
@@ -248,15 +245,10 @@ class MainActivity : SeptimanappActivity(), NavigationView.OnNavigationItemSelec
         }
     }
 
-    private fun replaceFragment(fragmentToGo: Class<*>) {
-        // These transactions don't go through the back stack, so update the inset directly.
-        updateToolbarInsetsForFragment(fragmentToGo == EnrolmentFragment::class.java)
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragment_layout, fragmentToGo.newInstance() as Fragment).commit() // Adjust path to fragment_layout
-    }
-
-    private fun updateToolbarInsetsForFragment(isEnrolment: Boolean) {
-        insetToolbarContentHorizontally = isEnrolment
+    private fun syncNavigation() {
+        val shown = supportFragmentManager.findFragmentById(R.id.fragment_layout)
+        navItemForFragment(shown)?.let { binding.navView.setCheckedItem(it) }
+        insetToolbarContentHorizontally = shown is EnrolmentFragment
         ViewCompat.requestApplyInsets(binding.appBarMain.appBarLayout)
     }
 
@@ -288,6 +280,7 @@ class MainActivity : SeptimanappActivity(), NavigationView.OnNavigationItemSelec
             R.id.nav_horarium to HorariumFragment::class.java,
             R.id.nav_proposita to PropositaFragment::class.java,
             R.id.nav_map to MapFragment::class.java,
+            R.id.nav_packing_list to PackingListFragment::class.java,
             R.id.nav_enrol to EnrolmentFragment::class.java
         )
 

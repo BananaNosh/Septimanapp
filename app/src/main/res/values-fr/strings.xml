@@ -14,6 +14,17 @@
     <!-- Impressum -->
     <string name="menu_impressum">Empreinte</string>
 
+    <string name="menu_packing_list">Liste de voyage</string>
+    <string name="packing_list_note">Ces conseils pour la Semaine latine sont facultatifs. Consultez les consignes des organisateurs.</string>
+    <string name="packing_documents">Pièce d’identité et billets de transport</string>
+    <string name="packing_stationery">Carnet et stylos</string>
+    <string name="packing_dictionary">Dictionnaire de latin</string>
+    <string name="packing_clothes">Vêtements adaptés à la météo</string>
+    <string name="packing_shoes">Chaussures confortables</string>
+    <string name="packing_toiletries">Nécessaire de toilette et médicaments personnels</string>
+    <string name="packing_water">Gourde</string>
+    <string name="packing_phone">Téléphone et chargeur</string>
+
     <!-- General dialog -->
     <string name="ok">D‘accord</string>
     <string name="cancel">Annuler</string>
