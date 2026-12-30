@@ -166,8 +166,10 @@ class EnrolmentViewModelTest {
     @Test
     fun septimanaDateRangeUsesLatinMonthNames() {
         val originalLocale = Locale.getDefault()
+        val originalTimeZone = TimeZone.getDefault()
         try {
             Locale.setDefault(Locale("la"))
+            TimeZone.setDefault(TimeZone.getTimeZone("Europe/Berlin"))
             Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, "24")
             eventInfoStorage.saveEventInfoFromJson(
                 """{ "start": "2099-07-31T16:00", "end": "2099-08-07T14:00", "location": "braunfels" }"""
@@ -179,6 +181,31 @@ class EnrolmentViewModelTest {
             )
         } finally {
             Locale.setDefault(originalLocale)
+            TimeZone.setDefault(originalTimeZone)
+        }
+    }
+
+    @Test
+    fun septimanaDateRangeShowsUtcOffsetOnlyIfThePhoneTimeDiffers() {
+        val originalTimeZone = TimeZone.getDefault()
+        val summer = """{ "start": "2099-07-31T16:00", "end": "2099-08-07T14:00", "location": "braunfels" }"""
+        val winter = """{ "start": "2098-12-27T16:00", "end": "2099-01-03T14:00", "location": "braunfels" }"""
+        try {
+            for ((eventInfo, offset) in listOf(summer to "(UTC+2)", winter to "(UTC+1)")) {
+                eventInfoStorage.saveEventInfoFromJson(eventInfo)
+                for (differing in listOf("Europe/London", "America/New_York")) {
+                    TimeZone.setDefault(TimeZone.getTimeZone(differing))
+                    val range = viewModel.septimanaDateRange(context)!!
+                    assertTrue("$differing: $range", range.endsWith(" $offset"))
+                }
+                for (same in listOf("Europe/Berlin", "Europe/Paris")) {
+                    TimeZone.setDefault(TimeZone.getTimeZone(same))
+                    val range = viewModel.septimanaDateRange(context)!!
+                    assertFalse("$same: $range", range.contains("UTC"))
+                }
+            }
+        } finally {
+            TimeZone.setDefault(originalTimeZone)
         }
     }
 
