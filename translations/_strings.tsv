@@ -52,12 +52,12 @@ enrol_years_of_latin_hint	0	not-translatable	not-translatable	not-translatable	n
 enrol_years_of_latin_front	Ich habe	Ich habe	Didici linguam Latinam	I‘ve been learning Latin for	J\'apprends le latin depuis	
 enrol_years_of_latin_back_sg	Jahr Latein gelernt.	Jahr Latein gelernt.	annum.	year.	ans.	
 enrol_years_of_latin_back_pl	Jahre Latein gelernt.	Jahre Latein gelernt.	annos.	years.	an.	
-enrol_eating_habit_front	Ich esse	Ich esse	De cibibus:	I eat	Je mange	
+enrol_eating_habit_front	Ich esse	Ich esse	De cibis:	I eat	Je mange	
 enrol_eating_habit_vegan	vegan	vegan	Sum veganus/a	vegan	végétarien	
 enrol_eating_habit_vegetarian	vegetarisch	vegetarisch	Sum vegetarius/a	vegetarian	végétalien	
 enrol_eating_habit_glutenfree	glutenfrei	glutenfrei	Gluten mihi est vitandum	glutenfree	sans gluten	
 enrol_eating_habit_everything	alles.	alles.	Edo omnia	everything.	tout.	
-enrol_eating_habit_allergens	andere Allergene	andere Allergene	alliae allergiae	other allergens	autres allergénes	
+enrol_eating_habit_allergens	andere Allergene	andere Allergene	aliae allergiae	other allergens	autres allergénes	
 eating_habit_allergens	Allergene	not-translatable	not-translatable	not-translatable	not-translatable	
 eating_habit_vegetarian	Vegetarier/in	not-translatable	not-translatable	not-translatable	not-translatable	
 eating_habit_vegan	Veganer/in	not-translatable	not-translatable	not-translatable	not-translatable	
