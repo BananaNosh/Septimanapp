@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <Preference
+        app:iconSpaceReserved="false"
+        app:selectable="false"
+        app:summary="@string/packing_list_note"
+        app:title="@string/menu_packing_list" />
+
+    <CheckBoxPreference
+        app:iconSpaceReserved="false"
+        app:key="packing_documents"
+        app:singleLineTitle="false"
+        app:title="@string/packing_documents" />
+
+    <CheckBoxPreference
+        app:iconSpaceReserved="false"
+        app:key="packing_stationery"
+        app:singleLineTitle="false"
+        app:title="@string/packing_stationery" />
+
+    <CheckBoxPreference
+        app:iconSpaceReserved="false"
+        app:key="packing_dictionary"
+        app:singleLineTitle="false"
+        app:title="@string/packing_dictionary" />
+
+    <CheckBoxPreference
+        app:iconSpaceReserved="false"
+        app:key="packing_clothes"
+        app:singleLineTitle="false"
+        app:title="@string/packing_clothes" />
+
+    <CheckBoxPreference
+        app:iconSpaceReserved="false"
+        app:key="packing_shoes"
+        app:singleLineTitle="false"
+        app:title="@string/packing_shoes" />
+
+    <CheckBoxPreference
+        app:iconSpaceReserved="false"
+        app:key="packing_toiletries"
+        app:singleLineTitle="false"
+        app:title="@string/packing_toiletries" />
+
+    <CheckBoxPreference
+        app:iconSpaceReserved="false"
+        app:key="packing_water"
+        app:singleLineTitle="false"
+        app:title="@string/packing_water" />
+
+    <CheckBoxPreference
+        app:iconSpaceReserved="false"
+        app:key="packing_phone"
+        app:singleLineTitle="false"
+        app:title="@string/packing_phone" />
+
+</PreferenceScreen>

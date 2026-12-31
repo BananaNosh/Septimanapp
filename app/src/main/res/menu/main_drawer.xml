@@ -18,6 +18,10 @@
             android:icon="@drawable/ic_map"
             android:title="@string/menu_map" />
         <item
+            android:id="@+id/nav_packing_list"
+            android:icon="@drawable/ic_packing_list"
+            android:title="@string/menu_packing_list" />
+        <item
             android:id="@+id/nav_enrol"
             android:icon="@drawable/ic_assignment"
             android:title="@string/menu_enrol" />

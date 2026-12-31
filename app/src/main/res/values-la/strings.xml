@@ -14,6 +14,17 @@
     <!-- Impressum -->
     <string name="menu_impressum">Vestigium</string>
 
+    <string name="menu_packing_list">Res afferendae</string>
+    <string name="packing_list_note">Haec ad Septimanam suademus. Quae afferre oporteat, ab ordinatoribus quaere.</string>
+    <string name="packing_documents">Documentum identitatis et tesserae itineris</string>
+    <string name="packing_stationery">Libellus et calami</string>
+    <string name="packing_dictionary">Lexicon Latinum</string>
+    <string name="packing_clothes">Vestimenta tempestati apta</string>
+    <string name="packing_shoes">Calcei commodi</string>
+    <string name="packing_toiletries">Res ad corpus lavandum et medicamenta tua</string>
+    <string name="packing_water">Lagena aquaria</string>
+    <string name="packing_phone">Telephonum mobile et instrumentum ad id onerandum</string>
+
     <!-- General dialog -->
     <string name="ok">Licet</string>
     <string name="cancel">Non licet</string>
