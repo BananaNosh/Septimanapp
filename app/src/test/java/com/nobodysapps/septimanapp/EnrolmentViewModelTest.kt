@@ -3,7 +3,6 @@ package com.nobodysapps.septimanapp
 import android.app.PendingIntent
 import android.content.Context
 import android.content.SharedPreferences
-import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import com.nobodysapps.septimanapp.localization.romanNumeral
 import com.nobodysapps.septimanapp.model.Country
@@ -31,7 +30,6 @@ import org.mockito.Mockito
 import org.mockito.Mockito.times
 import org.mockito.Mockito.verify
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
@@ -157,110 +155,49 @@ class EnrolmentViewModelTest {
         verifyScheduledAlarms(0)
     }
 
-    @Test
-    @Config(qualifiers = "en-rUS")
-    fun septimanaDateRangeIncludesBothDatesAndTimesWithoutAHorarium() {
+    private fun dateRange(language: String, start: String, end: String): String {
+        Locale.setDefault(Locale(language))
         eventInfoStorage.saveEventInfoFromJson(
-            """{ "start": "2098-12-30T16:15", "end": "2099-01-06T14:45", "location": "braunfels" }"""
+            """{ "start": "$start", "end": "$end", "location": "braunfels" }"""
         )
-
-        val range = viewModel.septimanaDateRange(context)!!
-        assertTrue(range.contains("2098"))
-        assertTrue(range.contains("2099"))
-        assertTrue(range.contains(":15"))
-        assertTrue(range.contains(":45"))
+        return viewModel.septimanaDateRange(context)!!
     }
 
     @Test
-    fun septimanaDateRangeUsesLatinMonthNames() {
-        val originalLocale = Locale.getDefault()
-        val originalTimeZone = TimeZone.getDefault()
-        try {
-            Locale.setDefault(Locale("la"))
-            TimeZone.setDefault(TimeZone.getTimeZone("Europe/Berlin"))
-            Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, "24")
-            eventInfoStorage.saveEventInfoFromJson(
-                """{ "start": "2099-07-31T16:00", "end": "2099-08-07T14:00", "location": "braunfels" }"""
-            )
-
-            assertEquals(
-                "31 Iulii 2099, 16:00 – 7 Augusti 2099, 14:00",
-                viewModel.septimanaDateRange(context)!!.replace('\u00A0', ' ')
-            )
-        } finally {
-            Locale.setDefault(originalLocale)
-            TimeZone.setDefault(originalTimeZone)
+    fun septimanaDateRangeUsesLatinMonthNamesAndRepeatsOnlyWhatDiffers() {
+        val expected = mapOf(
+            ("2099-07-31T16:00" to "2099-08-07T14:00") to "31 Iulii – 7 Augusti 2099",
+            ("2099-08-01T16:00" to "2099-08-08T14:00") to "1 – 8 Augusti 2099",
+            ("2098-12-30T16:00" to "2099-01-06T14:00") to "30 Decembris 2098 – 6 Ianuarii 2099"
+        )
+        for ((dates, text) in expected) {
+            assertEquals(text, dateRange("la", dates.first, dates.second).replace('\u00A0', ' '))
         }
     }
 
     @Test
-    fun septimanaDateRangeShowsUtcOffsetOnlyIfThePhoneTimeDiffers() {
-        val originalTimeZone = TimeZone.getDefault()
-        val summer = """{ "start": "2099-07-31T16:00", "end": "2099-08-07T14:00", "location": "braunfels" }"""
-        val winter = """{ "start": "2098-12-27T16:00", "end": "2099-01-03T14:00", "location": "braunfels" }"""
-        try {
-            for ((eventInfo, offset) in listOf(summer to "(UTC+2)", winter to "(UTC+1)")) {
-                eventInfoStorage.saveEventInfoFromJson(eventInfo)
-                for (differing in listOf("Europe/London", "America/New_York")) {
-                    TimeZone.setDefault(TimeZone.getTimeZone(differing))
-                    val range = viewModel.septimanaDateRange(context)!!
-                    assertTrue("$differing: $range", range.endsWith(" $offset"))
-                }
-                for (same in listOf("Europe/Berlin", "Europe/Paris")) {
-                    TimeZone.setDefault(TimeZone.getTimeZone(same))
-                    val range = viewModel.septimanaDateRange(context)!!
-                    assertFalse("$same: $range", range.contains("UTC"))
-                }
-            }
-        } finally {
-            TimeZone.setDefault(originalTimeZone)
-        }
-    }
-
-    @Test
-    fun septimanaDateRangeShowsGermanTimeInEveryLanguageAndTimeZone() {
-        val originalLocale = Locale.getDefault()
+    fun septimanaDateRangeShowsGermanDatesWithoutTimesInEveryLanguage() {
         val originalTimeZone = TimeZone.getDefault()
         try {
-            Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, "24")
-            eventInfoStorage.saveEventInfoFromJson(
-                """{ "start": "2099-07-31T16:00", "end": "2099-08-07T14:00", "location": "braunfels" }"""
-            )
-            TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
+            // Already 1 August there when the event starts
+            TimeZone.setDefault(TimeZone.getTimeZone("Pacific/Auckland"))
             for (language in listOf("la", "de", "en", "fr")) {
-                Locale.setDefault(Locale(language))
-                val range = viewModel.septimanaDateRange(context)!!
-                assertTrue("$language: $range", range.contains("16:00"))
-                assertTrue("$language: $range", range.contains("14:00"))
+                val range = dateRange(language, "2099-07-31T16:00", "2099-08-07T14:00")
+                val numbers = Regex("\\d+").findAll(range).map { it.value }.toList()
+                assertEquals("$language: $range", listOf("31", "7", "2099"), numbers)
             }
         } finally {
-            Locale.setDefault(originalLocale)
             TimeZone.setDefault(originalTimeZone)
         }
     }
 
     @Test
     fun septimanaDateRangeOnlyBreaksAfterTheDash() {
-        val originalLocale = Locale.getDefault()
-        val originalTimeZone = TimeZone.getDefault()
-        try {
-            TimeZone.setDefault(TimeZone.getTimeZone("Europe/Berlin"))
-            eventInfoStorage.saveEventInfoFromJson(
-                """{ "start": "2099-07-31T16:00", "end": "2099-08-07T14:00", "location": "braunfels" }"""
-            )
-            for (language in listOf("la", "de", "en", "fr")) {
-                Locale.setDefault(Locale(language))
-                for (hours in listOf("12", "24")) {
-                    Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, hours)
-                    val range = viewModel.septimanaDateRange(context)!!
-                    val parts = range.split(' ', '\u2009')
-                    assertEquals("$language, $hours h: $range", 2, parts.size)
-                    assertTrue("$language, $hours h: $range", parts[0].endsWith("–"))
-                }
-            }
-        } finally {
-            Locale.setDefault(originalLocale)
-            TimeZone.setDefault(originalTimeZone)
+        for (language in listOf("la", "de", "en", "fr")) {
+            val range = dateRange(language, "2099-07-31T16:00", "2099-08-07T14:00")
+            val parts = range.split(' ', '\u2009')
+            assertEquals("$language: $range", 2, parts.size)
+            assertTrue("$language: $range", parts[0].endsWith("–"))
         }
     }
 

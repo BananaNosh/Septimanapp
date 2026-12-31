@@ -3,7 +3,7 @@ package com.nobodysapps.septimanapp.viewModel
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import com.nobodysapps.septimanapp.R
-import com.nobodysapps.septimanapp.localization.formatDateTimeRange
+import com.nobodysapps.septimanapp.localization.formatDateRange
 import com.nobodysapps.septimanapp.localization.romanNumeral
 import com.nobodysapps.septimanapp.model.Country
 import com.nobodysapps.septimanapp.model.EatingHabit
@@ -23,8 +23,6 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Collections
 import java.util.Locale
-import java.util.TimeZone
-import java.util.concurrent.TimeUnit
 
 /**
  * Holds the enrolment form's business logic: field persistence, the enrol-state/reminder
@@ -47,25 +45,11 @@ class EnrolmentViewModel(
         return context.getString(R.string.enrol_septimana_name_numbered, romanNumeral(number))
     }
 
-    /**
-     * The dates and German times of the next event, followed by their UTC offset, like "(UTC+2)",
-     * if the phone's clock differs from them.
-     */
-    fun septimanaDateRange(context: Context): String? {
-        val (start, end) = eventInfoStorage.loadSeptimanaStartEndTime() ?: return null
-        val range = formatDateTimeRange(context, start, end)
-        val phoneTimeDiffers = listOf(start, end).any {
-            TimeZone.getDefault().getOffset(it.timeInMillis) != it.timeZone.getOffset(it.timeInMillis)
+    /** The dates of the next event, or null if they are unknown or it is over. */
+    fun septimanaDateRange(context: Context): String? =
+        eventInfoStorage.loadSeptimanaStartEndTime()?.let { (start, end) ->
+            formatDateRange(context, start, end)
         }
-        return if (phoneTimeDiffers) {
-            val offsetHours = TimeUnit.MILLISECONDS.toHours(
-                start.timeZone.getOffset(start.timeInMillis).toLong()
-            )
-            "$range (UTC${String.format(Locale.ROOT, "%+d", offsetHours)})"
-        } else {
-            range
-        }
-    }
 
     fun loadEnrolInformation(): EnrolInformation = informationStorage.loadEnrolInformation()
 

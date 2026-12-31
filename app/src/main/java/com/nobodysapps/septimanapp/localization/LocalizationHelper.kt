@@ -2,7 +2,6 @@ package com.nobodysapps.septimanapp.localization
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.text.format.DateFormat
 import android.text.format.DateUtils
 import com.nobodysapps.septimanapp.R
 import java.text.DateFormatSymbols
@@ -66,23 +65,25 @@ fun simpleDateFormat(dateFormat: String, date: Calendar): String {
 }
 
 /**
- * Formats a range of dates with times in the time zone of [start]. Android has no Latin locale data
- * and would show month codes like "M07", so Latin is formatted with our own month names.
- * A line can only break after the dash, never within a date.
+ * Formats a range of dates in the time zone of [start], like "31 Iulii – 7 Augusti 2027". Android
+ * has no Latin locale data and would show month codes like "M07", so Latin is formatted with our
+ * own month names. A line can only break after the dash, never within a date.
  */
-fun formatDateTimeRange(context: Context, start: Calendar, end: Calendar): String =
-    breakableDateTimeRange(context, start, end).replace(Regex("(?<!–)[ \\u2009]"), "\u00A0")
+fun formatDateRange(context: Context, start: Calendar, end: Calendar): String =
+    breakableDateRange(context, start, end).replace(Regex("(?<!–)[ \\u2009]"), "\u00A0")
 
-private fun breakableDateTimeRange(context: Context, start: Calendar, end: Calendar): String {
+private fun breakableDateRange(context: Context, start: Calendar, end: Calendar): String {
     if (Locale.getDefault().language == "la") {
-        val time = if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a"
-        val pattern = "d MMMM yyyy, $time"
-        return "${simpleDateFormat(pattern, start)} – ${simpleDateFormat(pattern, end)}"
+        val startPattern = when {
+            start.get(Calendar.YEAR) != end.get(Calendar.YEAR) -> "d MMMM yyyy"
+            start.get(Calendar.MONTH) != end.get(Calendar.MONTH) -> "d MMMM"
+            else -> "d"
+        }
+        return "${simpleDateFormat(startPattern, start)} – ${simpleDateFormat("d MMMM yyyy", end)}"
     }
     return DateUtils.formatDateRange(
         context, Formatter(StringBuilder(), Locale.getDefault()), start.timeInMillis, end.timeInMillis,
-        DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR or DateUtils.FORMAT_SHOW_TIME,
-        start.timeZone.id
+        DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR, start.timeZone.id
     ).toString()
 }
 
