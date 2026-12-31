@@ -36,6 +36,7 @@ class EventInfoStorage @Inject constructor(
         }
         saveSeptimanaStartEndTime(start, end)
         saveSeptimanaLocation(location)
+        saveSeptimanaNumber(eventInfo.number)
     }
 
     private fun parseDateTime(dateTime: String?): Calendar? {
@@ -82,6 +83,15 @@ class EventInfoStorage @Inject constructor(
         return SeptimanaLocation.fromKey(prefs.getString(LOCATION_KEY, null) ?: SeptimanaLocation.AMOENEBURG.key)
     }
 
+    /** Stores which Latin Week it is, or that the number is unknown. */
+    fun saveSeptimanaNumber(number: Int?) {
+        prefs.edit {
+            if (number != null && number > 0) putInt(NUMBER_KEY, number) else remove(NUMBER_KEY)
+        }
+    }
+
+    fun loadSeptimanaNumber(): Int? = prefs.getInt(NUMBER_KEY, 0).takeIf { it > 0 }
+
     companion object {
         private const val TAG = "EventInfoStorage"
         const val EVENT_DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
@@ -92,6 +102,7 @@ class EventInfoStorage @Inject constructor(
         private const val START_TIME_SEPTIMANA_KEY = "time_septimana_start"
         private const val END_TIME_SEPTIMANA_KEY = "time_septimana_end"
         private const val LOCATION_KEY = "septimana_location"
+        private const val NUMBER_KEY = "septimana_number"
     }
 }
 

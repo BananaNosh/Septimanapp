@@ -86,6 +86,23 @@ private fun breakableDateTimeRange(context: Context, start: Calendar, end: Calen
     ).toString()
 }
 
+/** Formats a positive number as a Roman numeral, like 47 as "XLVII". */
+fun romanNumeral(number: Int): String {
+    val numerals = listOf(
+        1000 to "M", 900 to "CM", 500 to "D", 400 to "CD", 100 to "C", 90 to "XC",
+        50 to "L", 40 to "XL", 10 to "X", 9 to "IX", 5 to "V", 4 to "IV", 1 to "I"
+    )
+    var rest = number
+    return buildString {
+        for ((value, numeral) in numerals) {
+            while (rest >= value) {
+                append(numeral)
+                rest -= value
+            }
+        }
+    }
+}
+
 /**
  * Gets the displayLanguage string(the name of the language) for the given locale
  * in the default locale's language

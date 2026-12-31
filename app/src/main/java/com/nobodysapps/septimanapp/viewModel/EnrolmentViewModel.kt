@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import com.nobodysapps.septimanapp.R
 import com.nobodysapps.septimanapp.localization.formatDateTimeRange
+import com.nobodysapps.septimanapp.localization.romanNumeral
 import com.nobodysapps.septimanapp.model.Country
 import com.nobodysapps.septimanapp.model.EatingHabit
 import com.nobodysapps.septimanapp.model.EnrolInformation
@@ -38,6 +39,13 @@ class EnrolmentViewModel(
 
     val septimanaLocation: SeptimanaLocation
         get() = eventInfoStorage.loadSeptimanaLocation()
+
+    /** The name of the next event with its number, like "Septimana Latina XLVII", if it is known. */
+    fun septimanaName(context: Context): String {
+        val number = eventInfoStorage.loadSeptimanaNumber()
+            ?: return context.getString(R.string.enrol_septimana_name)
+        return context.getString(R.string.enrol_septimana_name_numbered, romanNumeral(number))
+    }
 
     /**
      * The dates and German times of the next event, followed by their UTC offset, like "(UTC+2)",

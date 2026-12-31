@@ -84,7 +84,9 @@ class EnrolmentFragment : Fragment() {
         binding.root.applySystemBarInsetsAsPadding(bottom = true, horizontal = true)
 
         viewModel.septimanaDateRange(requireContext())?.let { range ->
-            binding.enrolSeptimanaDates.text = getString(R.string.enrol_septimana_dates, range)
+            binding.enrolSeptimanaDates.text = getString(
+                R.string.enrol_septimana_dates, viewModel.septimanaName(requireContext()), range
+            )
             binding.enrolSeptimanaDates.visibility = View.VISIBLE
         }
         binding.enrolJohanneshausCB.setText(

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
+import com.nobodysapps.septimanapp.localization.romanNumeral
 import com.nobodysapps.septimanapp.model.Country
 import com.nobodysapps.septimanapp.model.EnrolInformation
 import com.nobodysapps.septimanapp.model.EnrolInformation.Companion.ACCEPT_STATE_YES
@@ -261,6 +262,24 @@ class EnrolmentViewModelTest {
             Locale.setDefault(originalLocale)
             TimeZone.setDefault(originalTimeZone)
         }
+    }
+
+    @Test
+    fun septimanaNameHasARomanNumberIfItIsKnown() {
+        val dates = """"start": "2099-07-31T16:00", "end": "2099-08-07T14:00", "location": "gruenberg""""
+
+        eventInfoStorage.saveEventInfoFromJson("""{ "number": 47, $dates }""")
+        assertEquals("Septimana Latina XLVII", viewModel.septimanaName(context))
+
+        // An event without a number must not keep the number of the one before
+        eventInfoStorage.saveEventInfoFromJson("""{ $dates }""")
+        assertEquals("Septimana Latina", viewModel.septimanaName(context))
+    }
+
+    @Test
+    fun romanNumeralsAreWrittenSubtractively() {
+        val expected = mapOf(1 to "I", 4 to "IV", 9 to "IX", 48 to "XLVIII", 49 to "XLIX", 50 to "L", 90 to "XC", 2027 to "MMXXVII")
+        for ((number, numeral) in expected) assertEquals(numeral, romanNumeral(number))
     }
 
     @Test
