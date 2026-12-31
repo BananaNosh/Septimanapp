@@ -1,0 +1,19 @@
+{
+  "locations": [
+    {
+      "id": "bildungsstaette_gartenbau",
+      "titleMap": {
+        "la": "Bildungsstätte Gartenbau",
+        "de": "Bildungsstätte Gartenbau"
+      },
+      "coordinates": {
+        "mLongitude": 8.9526877,
+        "mLatitude": 50.5952034,
+        "mAltitude": 0.0
+      },
+      "descriptionMap": {
+      },
+      "isMain": true
+    }
+  ]
+}

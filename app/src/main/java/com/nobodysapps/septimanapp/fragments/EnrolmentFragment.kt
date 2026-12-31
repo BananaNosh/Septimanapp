@@ -91,6 +91,7 @@ class EnrolmentFragment : Fragment() {
             when (viewModel.septimanaLocation) {
                 SeptimanaLocation.AMOENEBURG -> R.string.enrol_checkbox_johannes_haus
                 SeptimanaLocation.BRAUNFELS -> R.string.enrol_checkbox_hoehenblick
+                SeptimanaLocation.GRUENBERG -> R.string.enrol_checkbox_bildungsstaette_gartenbau
             }
         )
         fillSpinner()

@@ -97,7 +97,8 @@ class EventInfoStorage @Inject constructor(
 
 enum class SeptimanaLocation(val key: String) {
     AMOENEBURG("amoeneburg"),
-    BRAUNFELS("braunfels");
+    BRAUNFELS("braunfels"),
+    GRUENBERG("gruenberg");
 
     companion object {
         fun fromKey(key: String): SeptimanaLocation {

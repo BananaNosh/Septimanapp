@@ -14,6 +14,7 @@ import com.nobodysapps.septimanapp.model.storage.EnrolInformationStorage.Compani
 import com.nobodysapps.septimanapp.model.storage.EnrolInformationStorage.Companion.ENROLLED_STATE_REMIND
 import com.nobodysapps.septimanapp.model.storage.EventInfoStorage
 import com.nobodysapps.septimanapp.model.storage.JsonConverter
+import com.nobodysapps.septimanapp.model.storage.SeptimanaLocation
 import com.nobodysapps.septimanapp.notifications.AlarmScheduler
 import com.nobodysapps.septimanapp.notifications.NotificationHelper
 import com.nobodysapps.septimanapp.viewModel.EnrolmentViewModel
@@ -263,6 +264,22 @@ class EnrolmentViewModelTest {
             "+49 123", "max@example.org", "tuba", "planta inferior", "Alter: 30"
         )) {
             assertTrue("body should contain '$expected'", email.body.contains(expected))
+        }
+    }
+
+    @Test
+    fun emailNamesTheHouseOfTheEventLocation() {
+        fillCompletely()
+        val lines = mapOf(
+            SeptimanaLocation.AMOENEBURG to "Im Johanneshaus wohnen: Nein",
+            SeptimanaLocation.BRAUNFELS to "Im Haus Höhenblick wohnen: Nein",
+            SeptimanaLocation.GRUENBERG to "In der Bildungsstätte Gartenbau wohnen: Nein"
+        )
+        viewModel.saveStayInMainBuilding(false)
+        for (location in SeptimanaLocation.values()) {
+            eventInfoStorage.saveSeptimanaLocation(location)
+
+            assertTrue("$location", lines.getValue(location) in viewModel.buildEnrolmentEmail(context).body.lines())
         }
     }
 

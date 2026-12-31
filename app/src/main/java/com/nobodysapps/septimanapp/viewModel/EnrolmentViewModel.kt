@@ -162,7 +162,13 @@ class EnrolmentViewModel(
             Country.fromSaved(info.country, Locale.GERMAN).name,
             info.phone,
             info.mail,
-            context.getString(if (septimanaLocation == SeptimanaLocation.BRAUNFELS) R.string.enrol_send_email_hoehenblick else R.string.enrol_send_email_johanneshaus),
+            context.getString(
+                when (septimanaLocation) {
+                    SeptimanaLocation.AMOENEBURG -> R.string.enrol_send_email_johanneshaus
+                    SeptimanaLocation.BRAUNFELS -> R.string.enrol_send_email_hoehenblick
+                    SeptimanaLocation.GRUENBERG -> R.string.enrol_send_email_bildungsstaette_gartenbau
+                }
+            ),
             context.getString(if (info.stayInMainBuilding) R.string.enrol_send_yes else R.string.enrol_send_no),
             buildRoomString(context, info),
             info.age,
