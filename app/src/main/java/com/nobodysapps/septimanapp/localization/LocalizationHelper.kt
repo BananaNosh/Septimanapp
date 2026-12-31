@@ -68,8 +68,12 @@ fun simpleDateFormat(dateFormat: String, date: Calendar): String {
 /**
  * Formats a range of dates with times in the time zone of [start]. Android has no Latin locale data
  * and would show month codes like "M07", so Latin is formatted with our own month names.
+ * A line can only break after the dash, never within a date.
  */
-fun formatDateTimeRange(context: Context, start: Calendar, end: Calendar): String {
+fun formatDateTimeRange(context: Context, start: Calendar, end: Calendar): String =
+    breakableDateTimeRange(context, start, end).replace(Regex("(?<!–)[ \\u2009]"), "\u00A0")
+
+private fun breakableDateTimeRange(context: Context, start: Calendar, end: Calendar): String {
     if (Locale.getDefault().language == "la") {
         val time = if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a"
         val pattern = "d MMMM yyyy, $time"

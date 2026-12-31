@@ -184,7 +184,7 @@ class EnrolmentViewModelTest {
 
             assertEquals(
                 "31 Iulii 2099, 16:00 – 7 Augusti 2099, 14:00",
-                viewModel.septimanaDateRange(context)
+                viewModel.septimanaDateRange(context)!!.replace('\u00A0', ' ')
             )
         } finally {
             Locale.setDefault(originalLocale)
@@ -231,6 +231,31 @@ class EnrolmentViewModelTest {
                 val range = viewModel.septimanaDateRange(context)!!
                 assertTrue("$language: $range", range.contains("16:00"))
                 assertTrue("$language: $range", range.contains("14:00"))
+            }
+        } finally {
+            Locale.setDefault(originalLocale)
+            TimeZone.setDefault(originalTimeZone)
+        }
+    }
+
+    @Test
+    fun septimanaDateRangeOnlyBreaksAfterTheDash() {
+        val originalLocale = Locale.getDefault()
+        val originalTimeZone = TimeZone.getDefault()
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("Europe/Berlin"))
+            eventInfoStorage.saveEventInfoFromJson(
+                """{ "start": "2099-07-31T16:00", "end": "2099-08-07T14:00", "location": "braunfels" }"""
+            )
+            for (language in listOf("la", "de", "en", "fr")) {
+                Locale.setDefault(Locale(language))
+                for (hours in listOf("12", "24")) {
+                    Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, hours)
+                    val range = viewModel.septimanaDateRange(context)!!
+                    val parts = range.split(' ', '\u2009')
+                    assertEquals("$language, $hours h: $range", 2, parts.size)
+                    assertTrue("$language, $hours h: $range", parts[0].endsWith("–"))
+                }
             }
         } finally {
             Locale.setDefault(originalLocale)
