@@ -14,7 +14,6 @@ import com.nobodysapps.septimanapp.localization.simpleDateFormat
 import com.nobodysapps.septimanapp.model.Horarium
 import java.text.SimpleDateFormat
 import java.util.*
-import kotlin.math.max
 
 class HorariumView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
     WeekView(context, attrs) {
@@ -126,19 +125,15 @@ class HorariumView @JvmOverloads constructor(context: Context, attrs: AttributeS
         startDate.set(Calendar.MINUTE, 0)
         startDate.set(Calendar.SECOND, 0)
         startDate.set(Calendar.MILLISECOND, 0)
-        val startEndDiffDays =
-            endDate.get(Calendar.DAY_OF_YEAR) - startDate.get(Calendar.DAY_OF_YEAR) // !!! does not work for change of year
-        val newEndDate = startDate.clone() as Calendar
-        newEndDate.add(
-            Calendar.DAY_OF_YEAR,
-            max(
-                max(NUMBER_OF_SHOWN_DAYS_PORTRAIT, NUMBER_OF_SHOWN_DAYS_LANDSCAPE),
-                startEndDiffDays
-            ) - 1
+        val minimumEndDate = startDate.clone() as Calendar
+        minimumEndDate.add(
+            Calendar.DATE,
+            maxOf(NUMBER_OF_SHOWN_DAYS_PORTRAIT, NUMBER_OF_SHOWN_DAYS_LANDSCAPE) - 1
         )
         maxDate = null
         minDate = startDate
-        maxDate = newEndDate
+        // WeekView's maximum is inclusive and its setter truncates it to midnight.
+        maxDate = maxOf(minimumEndDate, endDate.clone() as Calendar)
     }
 
     /**
