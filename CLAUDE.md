@@ -80,8 +80,8 @@ Horaria and locations are bundled as JSON in `app/src/main/assets/` and imported
   live in `docs/horarium-sources/` (kept out of `assets/` so they don't ship in the APK).
 - Location files follow `locations_<septimanaLocation>.json`, matched to a `SeptimanaLocation` enum key.
 - **The event date and location come from `assets/event_info.json`** (start/end as
-  `yyyy-MM-dd'T'HH:mm`, location as a `SeptimanaLocation` key), parsed by
-  `EventInfoStorage.saveEventInfoFromJson()`. Updating to a new year means adding
+  `yyyy-MM-dd'T'HH:mm`, location as a `SeptimanaLocation` key, optional `number` of the
+  Latin Week), parsed by `EventInfoStorage.saveEventInfoFromJson()`. Updating to a new year means adding
   `horarium_<year>_*.json` assets, editing `event_info.json`, and bumping
   `versionCode`/`versionName` in `app/build.gradle` (so the first-run import re-triggers).
 

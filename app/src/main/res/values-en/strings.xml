@@ -33,6 +33,7 @@
     <string name="enrol_first_name_hint">First name</string>
     <string name="enrol_checkbox_johannes_haus">I want to stay in Johanneshaus.</string>
     <string name="enrol_checkbox_hoehenblick">I want to stay in house Höhenblick.</string>
+    <string name="enrol_checkbox_bildungsstaette_gartenbau">I want to stay at Bildungsstätte Gartenbau.</string>
     <string name="enrol_room_occupancy_label">Room</string>
     <string name="enrol_room_bathroom_label">Bathroom</string>
     <string name="enrol_room_remarks_hint">Further wishes regarding amenities</string>

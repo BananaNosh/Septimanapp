@@ -16,8 +16,8 @@ android {
         applicationId "com.nobodysapps.septimanapp"
         minSdk = 23
         targetSdk = 37
-        versionCode = 32
-        versionName = "1.16"
+        versionCode = 33
+        versionName = "1.17"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {

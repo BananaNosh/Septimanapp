@@ -35,7 +35,7 @@ class MainViewModel(private val eventInfoStorage: EventInfoStorage, private val 
             }
         mainLocation?.let {
             val uri =
-                "geo:${it.coordinates.longitude},${it.coordinates.latitude}?q=${it.titleForLocale(
+                "geo:${it.coordinates.latitude},${it.coordinates.longitude}?q=${it.titleForLocale(
                     Locale.GERMAN
                 )}"
             uri.toUri()
