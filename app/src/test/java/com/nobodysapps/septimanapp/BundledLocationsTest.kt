@@ -8,6 +8,9 @@ import com.nobodysapps.septimanapp.model.storage.EventInfoStorage
 import com.nobodysapps.septimanapp.model.storage.JsonConverter
 import com.nobodysapps.septimanapp.model.storage.LocationStorage
 import com.nobodysapps.septimanapp.model.storage.SeptimanaLocation
+import com.nobodysapps.septimanapp.utils.CalendarUtils
+import com.nobodysapps.septimanapp.viewModel.MainViewModel
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -15,6 +18,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Locale
 
 /** Checks the event and location files that ship with the app. */
@@ -57,5 +61,17 @@ class BundledLocationsTest {
             assertTrue("latitude of $location", main.coordinates.latitude in 49.0..52.0)
             assertTrue("longitude of $location", main.coordinates.longitude in 7.0..11.0)
         }
+    }
+
+    @Test
+    fun routeLinkGivesLatitudeBeforeLongitude() {
+        eventInfoStorage.saveSeptimanaLocation(SeptimanaLocation.GRUENBERG)
+        val viewModel =
+            MainViewModel(eventInfoStorage, locationStorage, CalendarUtils(Calendar.getInstance()))
+
+        assertEquals(
+            "geo:50.5952034,8.9526877?q=Bildungsstätte Gartenbau",
+            viewModel.septimanaLocationUri.toString()
+        )
     }
 }
