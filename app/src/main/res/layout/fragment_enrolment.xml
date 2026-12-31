@@ -15,6 +15,15 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
+            <TextView
+                android:id="@+id/enrolSeptimanaDates"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:padding="@dimen/small_gap"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                android:visibility="gone" />
+
             <EditText
                 android:id="@+id/enrolNameEdit"
                 android:layout_width="fill_parent"

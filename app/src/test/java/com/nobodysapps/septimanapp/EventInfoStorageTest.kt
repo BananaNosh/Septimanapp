@@ -13,6 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.util.Calendar
+import java.util.TimeZone
 
 /**
  * Tests parsing/storing of the assets/event_info.json content. Round-trip tests must use
@@ -50,6 +51,29 @@ class EventInfoStorageTest {
         assertEquals(8, end.get(Calendar.DAY_OF_MONTH))
         assertEquals(14, end.get(Calendar.HOUR_OF_DAY))
         assertEquals(SeptimanaLocation.BRAUNFELS, storage.loadSeptimanaLocation())
+    }
+
+    @Test
+    fun timesStayGermanTimesWhenThePhoneChangesTimeZone() {
+        val originalTimeZone = TimeZone.getDefault()
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("Europe/London"))
+            storage.saveEventInfoFromJson(
+                """{ "start": "2099-08-01T16:00", "end": "2099-08-08T14:00", "location": "braunfels" }"""
+            )
+            TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
+
+            val (start, end) = storage.loadSeptimanaStartEndTime()!!
+            assertEquals(16, start.get(Calendar.HOUR_OF_DAY))
+            assertEquals(14, end.get(Calendar.HOUR_OF_DAY))
+            val expectedStart = Calendar.getInstance(TimeZone.getTimeZone("Europe/Berlin")).apply {
+                clear()
+                set(2099, Calendar.AUGUST, 1, 16, 0)
+            }
+            assertEquals(expectedStart.timeInMillis, start.timeInMillis)
+        } finally {
+            TimeZone.setDefault(originalTimeZone)
+        }
     }
 
     @Test
